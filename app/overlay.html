@@ -1,0 +1,177 @@
+<!doctype html>
+<html>
+  <head>
+    <title>SARA Overlay</title>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+    />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="label.css" />
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+      .mark.pulse {
+        position: absolute;
+        box-sizing: border-box;
+        border: 2.5px solid #22d3ee;
+        background: rgba(56, 189, 248, 0.22);
+        box-shadow:
+          0 0 20px rgba(34, 211, 238, 0.8),
+          0 0 0 2px rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+      }
+      /* SARA Original Second Mouse Pointer (Skydive-style vector pointer, tip at 0,0) */
+      #saraCursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(-120px, -120px, 0);
+        transition:
+          transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 180ms ease;
+        will-change: transform, opacity;
+      }
+      #saraCursor.visible {
+        opacity: 1;
+      }
+      #saraCursor.clicking .skydivePointer {
+        transform: scale(0.84) rotate(-5deg);
+      }
+      .skydivePointer {
+        display: block;
+        width: 28px;
+        height: 28px;
+        transform-origin: 0 0;
+        transition: transform 110ms ease-out;
+        filter:
+          drop-shadow(0 0 8px rgba(34, 211, 238, 0.85))
+          drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+      }
+      .cursorTrail {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #e0f2fe 0%, #22d3ee 60%, rgba(168, 85, 247, 0) 100%);
+        box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .cursorTrail.moving {
+        animation: saraTrail 360ms ease-out forwards;
+      }
+      @keyframes saraTrail {
+        from {
+          opacity: 0.9;
+          scale: 1;
+        }
+        to {
+          opacity: 0;
+          scale: 0.35;
+        }
+      }
+      .cursorBadge {
+        position: absolute;
+        left: 20px;
+        top: 22px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: linear-gradient(
+          135deg,
+          rgba(9, 14, 30, 0.94),
+          rgba(23, 25, 58, 0.94)
+        );
+        border: 1px solid rgba(56, 189, 248, 0.72);
+        box-shadow:
+          0 0 14px rgba(34, 211, 238, 0.42),
+          0 4px 14px rgba(0, 0, 0, 0.55);
+      }
+      .cursorDot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #22d3ee;
+        box-shadow: 0 0 8px #22d3ee;
+        flex: 0 0 auto;
+      }
+      #saraCursor.clicking .cursorDot {
+        background: #f472b6;
+        box-shadow: 0 0 10px #f472b6;
+      }
+      .cursorPill {
+        color: #f8fafc;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+      }
+      .cursorGuideRing {
+        position: absolute;
+        box-sizing: border-box;
+        border: 2.5px solid #22d3ee;
+        border-radius: 14px;
+        box-shadow:
+          0 0 22px rgba(34, 211, 238, 0.65),
+          inset 0 0 14px rgba(168, 85, 247, 0.32);
+        animation: saraGuidePulse 1.2s ease-in-out infinite;
+      }
+      @keyframes saraGuidePulse {
+        0%, 100% {
+          transform: scale(1);
+          opacity: 0.95;
+        }
+        50% {
+          transform: scale(1.04);
+          opacity: 0.68;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="saraMarks"></div>
+    <i class="cursorTrail"></i><i class="cursorTrail"></i><i class="cursorTrail"></i><i class="cursorTrail"></i>
+    <div id="saraCursor" aria-hidden="true">
+      <svg
+        class="skydivePointer"
+        viewBox="0 0 28 28"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <linearGradient id="saraPtrGrad" x1="2" y1="2" x2="22" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="55%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#a855f7" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M2.2 1.8 L2.2 22.8 L7.9 17.4 L12.1 25.4 L15.4 23.7 L11.3 15.8 L19.4 15.8 Z"
+          fill="url(#saraPtrGrad)"
+          stroke="#ffffff"
+          stroke-width="1.9"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <div class="cursorBadge">
+        <span class="cursorDot"></span>
+        <span class="cursorPill" id="saraCursorText">SARA</span>
+      </div>
+    </div>
+    <script src="label.js"></script>
+    <script src="overlay.js"></script>
+  </body>
+</html>

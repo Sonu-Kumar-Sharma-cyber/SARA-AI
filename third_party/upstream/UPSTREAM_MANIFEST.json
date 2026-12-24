@@ -1,0 +1,32 @@
+{
+  "open-skydive": {
+    "url": "https://github.com/Anil-matcha/open-skydive.git",
+    "commit": "8d880706b0618b1a5178c4549e523c880c51ae0a",
+    "license": "MIT",
+    "cloned": true
+  },
+  "Roamies": {
+    "url": "https://github.com/KenKaiii/Roamies.git",
+    "commit": "ce779ad68899a3ce0b17afbecf060a8f7885177e",
+    "license": "AGPL-3.0-only",
+    "cloned": true
+  },
+  "OpenComputer": {
+    "url": "https://github.com/andykr1k/OpenComputer.git",
+    "commit": "db98cee448fd164a3511caa71c0b46321e8983a1",
+    "license": "MIT",
+    "cloned": true
+  },
+  "skyvern": {
+    "url": "https://github.com/Skyvern-AI/skyvern.git",
+    "commit": "b40b8040f4221495349703aeef09be805dde271c",
+    "license": "AGPL-3.0",
+    "cloned": true
+  },
+  "ITACHI": {
+    "url": "https://github.com/techgptoffical/ITACHI.git",
+    "commit": "63225c27faaa5bbaa6f00bf1634b80897f3fd97a",
+    "license": "MIT",
+    "cloned": true
+  }
+}

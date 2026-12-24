@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SARA
+Comment=Control desktop tasks with SARA
+Exec=AppRun desktop
+Icon=sara
+Terminal=false
+Categories=Utility;

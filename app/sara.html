@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; media-src 'self' data: blob:"
+    />
+    <title>SARA</title>
+    <link rel="stylesheet" href="sara.css" />
+      <link rel="stylesheet" href="sara-v4-motion.css" />
+  </head>
+  <body>
+    <div class="auroraBg" aria-hidden="true">
+      <span class="orb o1"></span>
+      <span class="orb o2"></span>
+      <span class="orb o3"></span>
+    </div>
+
+    <!-- Animated Startup Welcome "Hi!" Popup -->
+    <div id="welcomeHi" class="welcomeHi" role="dialog" aria-label="Welcome from SARA">
+      <button type="button" id="welcomeClose" class="welcomeClose" aria-label="Dismiss greeting">✕</button>
+      <div class="welcomeHearts" aria-hidden="true">
+        <span>💕</span><span>✨</span><span>💖</span>
+      </div>
+      <img src="sara-hi.png" alt="SARA saying Hi!" class="welcomeSticker" />
+      <div class="welcomeCopy">
+        <strong class="welcomeTitle">Hi! Main SARA hoon 💖</strong>
+        <p class="welcomeSub">Aaj aap kaise ho? Kuch bhi bolo ya dil ki baat share karo…</p>
+      </div>
+      <div class="welcomeActions">
+        <button type="button" id="welcomeTalk" class="primary">Talk to SARA</button>
+        <button type="button" id="welcomeOk">Hi SARA!</button>
+      </div>
+    </div>
+
+    <div class="shell">
+      <header class="topBar">
+        <div class="topLeft">
+          <strong class="brand" data-tab="home" title="SARA Home">
+            <svg class="brandLogo" viewBox="0 0 64 64" aria-hidden="true">
+              <defs>
+                <linearGradient id="brandGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7ef9ff" />
+                  <stop offset="55%" stop-color="#22d3ee" />
+                  <stop offset="100%" stop-color="#38bdf8" />
+                </linearGradient>
+              </defs>
+              <path
+                fill="url(#brandGrad)"
+                stroke="none"
+                d="M32 6 56 54 36 45 32 33 28 45 8 54Z"
+              />
+              <circle fill="#cffafe" stroke="none" cx="32" cy="48" r="3.6" />
+            </svg>
+            <span>SARA</span>
+          </strong>
+          <span class="vDiv" aria-hidden="true"></span>
+          <button data-tab="models" id="model">Local commands</button>
+        </div>
+
+        <span class="push"></span>
+
+        <div class="topRight">
+          <span id="hands" hidden>Hands-free</span>
+          <div id="updates">
+            <button
+              id="upgrade"
+              type="button"
+              aria-label="Check for updates"
+              aria-describedby="release"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"
+                />
+              </svg>
+            </button>
+            <div id="updateCard">
+              <div class="updatePanel">
+                <div class="updateLine">
+                  <b id="release" role="status"></b
+                  ><span id="updatePercent"></span>
+                </div>
+                <progress
+                  id="updateBar"
+                  max="100"
+                  aria-label="Update download"
+                  hidden
+                ></progress>
+                <div id="updateHint"></div>
+                <label
+                  ><input id="daily" type="checkbox" /> Check for updates daily</label
+                >
+              </div>
+            </div>
+          </div>
+          <span id="privacy">Mic off</span>
+          <button data-op="stop" id="stop">■ Stop <kbd>Esc</kbd></button>
+          <button data-tab="models" class="topLink" title="Connections">
+            <i data-icon="link"></i><span>Connections</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section id="home">
+          <div class="center">
+            <div id="wave" aria-hidden="true">
+              <svg class="auroraWave" viewBox="0 0 420 110" fill="none">
+                <defs>
+                  <linearGradient id="waveCyan" x1="0" y1="55" x2="420" y2="55" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#22d3ee" stop-opacity="0" />
+                    <stop offset="22%" stop-color="#22d3ee" stop-opacity="0.95" />
+                    <stop offset="50%" stop-color="#a855f7" stop-opacity="1" />
+                    <stop offset="78%" stop-color="#38bdf8" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+                  </linearGradient>
+                  <linearGradient id="waveMagenta" x1="0" y1="55" x2="420" y2="55" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#c084fc" stop-opacity="0" />
+                    <stop offset="28%" stop-color="#e879f9" stop-opacity="0.92" />
+                    <stop offset="52%" stop-color="#38f2ff" stop-opacity="1" />
+                    <stop offset="76%" stop-color="#818cf8" stop-opacity="0.92" />
+                    <stop offset="100%" stop-color="#c084fc" stop-opacity="0" />
+                  </linearGradient>
+                  <linearGradient id="waveCore" x1="0" y1="55" x2="420" y2="55" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#67e8f9" stop-opacity="0" />
+                    <stop offset="35%" stop-color="#67e8f9" stop-opacity="0.95" />
+                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.98" />
+                    <stop offset="65%" stop-color="#67e8f9" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#67e8f9" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <path
+                  class="wLine w1"
+                  d="M10 55 C 75 55, 105 18, 150 55 C 185 84, 195 10, 210 10 C 225 10, 235 84, 270 55 C 315 18, 345 55, 410 55"
+                  stroke="url(#waveCyan)"
+                  stroke-width="2.5"
+                />
+                <path
+                  class="wLine w2"
+                  d="M10 55 C 85 55, 118 92, 160 55 C 188 30, 196 98, 210 98 C 224 98, 232 30, 260 55 C 302 92, 335 55, 410 55"
+                  stroke="url(#waveMagenta)"
+                  stroke-width="2.3"
+                />
+                <path
+                  class="wLine w3"
+                  d="M20 55 C 90 55, 130 34, 172 55 C 192 66, 200 26, 210 26 C 220 26, 228 66, 248 55 C 290 34, 330 55, 400 55"
+                  stroke="url(#waveCore)"
+                  stroke-width="1.7"
+                />
+                <path
+                  class="wLine w4"
+                  d="M25 55 C 95 55, 135 76, 175 55 C 194 45, 202 82, 210 82 C 218 82, 226 45, 245 55 C 285 76, 325 55, 395 55"
+                  stroke="url(#waveCyan)"
+                  stroke-width="1.35"
+                  opacity="0.72"
+                />
+                <circle class="spark s1" cx="145" cy="30" r="2.2" fill="#67e8f9" />
+                <circle class="spark s2" cx="272" cy="28" r="2.3" fill="#e879f9" />
+                <circle class="spark s3" cx="185" cy="82" r="1.9" fill="#38bdf8" />
+                <circle class="spark s4" cx="242" cy="80" r="1.9" fill="#a5f3fc" />
+              </svg>
+            </div>
+            <h1 id="state">What can I do for you?</h1>
+            <p id="hint">Type a command or use the microphone.</p>
+            <form id="homeForm">
+              <input
+                id="prompt"
+                placeholder="Ask SARA…"
+                aria-label="Command"
+                maxlength="1500"
+                autocomplete="off"
+              /><button
+                type="button"
+                id="mic"
+                data-op="voice"
+                title="Use microphone"
+              >
+                <i data-icon="mic"></i></button
+              ><button id="send" class="primary" title="Send">
+                <i data-icon="arrow"></i>
+              </button>
+            </form>
+            <div class="examples">
+              <button data-text="Notepad kholo">Open Notepad</button
+              ><button data-text="show numbers">Show numbers</button
+              ><button data-text="YouTube par AI tutorials search karo">
+                Search YouTube
+              </button>
+            </div>
+            <button class="wake" data-start data-windows>
+              <i data-icon="mic"></i> Enable “Hey SARA”
+            </button>
+            <div class="saraModeStrip" role="group" aria-label="SARA Execution Mode">
+              <button type="button" class="modeChip selected" data-exec-mode="drive" title="Drive: SARA controls mouse and keyboard">Drive</button>
+              <button type="button" class="modeChip" data-exec-mode="guide" title="Guide: SARA points and highlights on screen without clicking">Guide</button>
+              <button type="button" class="modeChip" data-exec-mode="dry-run" title="Dry-run: Preview steps safely without touching input">Dry-run</button>
+              <label class="cursorToggleChip" title="Independent animated SARA Companion Cursor">
+                <input type="checkbox" id="saraCursorToggle" checked />
+                <span>SARA Cursor</span>
+              </label>
+              <label class="cursorToggleChip" title="Quiet/Gaming/Recording Mode (no spam notifications)">
+                <input type="checkbox" id="saraQuietToggle" />
+                <span>Quiet Mode</span>
+              </label>
+            </div>
+            <div id="saraTelemetryBar" class="saraTelemetryBar" aria-label="SARA System Telemetry">
+              <span class="telePill" id="teleCpu">CPU --%</span>
+              <span class="telePill" id="teleRam">RAM -- MB</span>
+              <button type="button" class="telePill teleTasks" id="teleTasks" data-tab="tasks">Tasks: 0 active</button>
+              <select id="guardianProfileSel" class="teleSelect" aria-label="Performance Profile" title="SARA Performance Guardian Profile">
+                <option value="BALANCED">Balanced</option>
+                <option value="PERFORMANCE">Performance</option>
+                <option value="BACKGROUND">Background</option>
+                <option value="QUIET">Quiet</option>
+              </select>
+            </div>
+            <div class="homeMeta">
+              <span>Floating bar: <kbd id="hotkey"></kbd></span>
+              <span class="dotSep" aria-hidden="true">·</span>
+              <button data-tab="history" id="latest">View activity ›</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="chat" hidden>
+          <div class="chatHeader">
+            <div>
+              <h1>Talk to SARA</h1>
+              <p id="chatStatus" class="chatSub">
+                Emotional, warm &amp; ultra-fast AI companion powered by your saved API key &amp; ElevenLabs.
+              </p>
+            </div>
+            <div class="chatControls">
+              <label class="inlineToggle"
+                ><input type="checkbox" id="chatSpeakToggle" checked /> Speak replies</label
+              >
+              <button type="button" id="chatStopAudio">Stop voice</button>
+              <button type="button" id="chatClear">Clear</button>
+            </div>
+          </div>
+          <div id="chatSetupBanner" class="saraBanner" hidden>
+            <span>Add your Google Gemini API key (and optional ElevenLabs personal voice) to start talking with SARA.</span>
+            <button type="button" class="primary" data-tab="models">Setup APIs</button>
+          </div>
+          <div id="chatLog" class="chatLog" role="log" aria-live="polite">
+            <div class="chatEmpty" id="chatEmpty">
+              <img src="sara-hi.png" alt="SARA" class="chatEmptyImg" />
+              <p>Hi! Main <b>SARA</b> hoon 💖 Mujhse pyaar se, friendly ya dil ki koi bhi baat karo — Hindi, Hinglish ya English mein.</p>
+              <div class="examples">
+                <button type="button" class="chatStarter" data-chat="Hi SARA! Aaj bahut thak gaya hoon, thoda pyaar se baat karo na.">
+                  Dil ki baat 💕
+                </button>
+                <button type="button" class="chatStarter" data-chat="Tum bahut sweet ho SARA, mujhe koi cute romantic line sunao.">
+                  Romantic line ✨
+                </button>
+                <button type="button" class="chatStarter" data-chat="Hi SARA, kaise ho? Aaj ka din kaisa hai?">
+                  Hi SARA!
+                </button>
+              </div>
+            </div>
+          </div>
+          <form id="chatForm" class="chatForm">
+            <input
+              id="chatInput"
+              placeholder="SARA se dil ki baat karo… (Hindi, Hinglish, English)"
+              aria-label="Message to SARA"
+              maxlength="2000"
+              autocomplete="off"
+            />
+            <button type="button" id="chatMic" title="Speak to SARA">
+              <i data-icon="mic"></i>
+            </button>
+            <button type="submit" id="chatSend" class="primary" title="Send">
+              <i data-icon="arrow"></i>
+            </button>
+          </form>
+        </section>
+
+        <section id="voice" hidden>
+          <h1>Voice</h1>
+          <p>Wake SARA once, then give follow-up commands or talk in your personal ElevenLabs voice.</p>
+          <article>
+            <h3>ElevenLabs Personal Voice</h3>
+            <p id="voiceElevenStatus">
+              Connect your ElevenLabs API key and personal Voice ID in Connections so SARA speaks in your chosen voice.
+            </p>
+            <div class="saraRow">
+              <button type="button" class="primary" data-tab="models">
+                Configure ElevenLabs &amp; Gemini APIs
+              </button>
+              <button type="button" id="voiceTestBtn">Test SARA’s Voice</button>
+            </div>
+          </article>
+          <article id="spaceCard">
+            <label
+              ><input type="checkbox" id="spaceShortcuts" /> Use Space
+              shortcuts</label
+            >
+            <p>
+              Double-tap Space to start or stop SARA. A live voice session shares
+              your mic and screen. Tap once to mute or unmute the mic.
+            </p>
+          </article>
+          <article data-windows>
+            <h3>Hey SARA</h3>
+            <p>
+              Windows listens locally in English (US). Say “Hey SARA” or “Hi
+              SARA”. A soft chime means SARA heard you.
+            </p>
+            <select id="mode" aria-label="Wake action">
+              <option value="local">Local commands</option>
+              <option value="live">Start AI voice after wake</option>
+            </select>
+            <p id="modeInfo"></p>
+            <button class="primary" data-start>Enable “Hey SARA”</button>
+          </article>
+          <article data-windows>
+            <h3>Local phrases</h3>
+            <p>
+              Open Chrome · Open calculator · Notepad kholo · Scroll down · Scroll
+              up · Show numbers · Open YouTube · YouTube search · What can you do?
+            </p>
+            <p>
+              “Go to sleep” returns to standby. “Stop” switches the listener off.
+            </p>
+          </article>
+          <article>
+            <label
+              ><input type="checkbox" id="liveReplies" /> Play Gemini Live voice
+              replies</label
+            >
+            <label
+              ><input type="checkbox" id="sound" /> Play a soft chime when SARA
+              starts or stops listening and finishes a quick action</label
+            >
+          </article>
+          <article data-windows>
+            <label
+              ><input type="checkbox" id="speak" /> Speak replies to typed
+              commands</label
+            >
+            <p>
+              Uses your ElevenLabs personal voice when configured, otherwise falls
+              back to Windows speech.
+            </p>
+            <button data-op="dictate">Dictate once</button>
+            <button data-op="voice-settings">Language &amp; voice</button>
+          </article>
+        </section>
+
+        <section hidden id="models">
+          <h1>Connections</h1>
+          <article id="saraApiCard" class="saraCard">
+            <h3>SARA AI &amp; Personal Voice APIs</h3>
+            <p>
+              Save your Google Gemini API key and ElevenLabs API key once — they stay
+              encrypted and auto-loaded every time you open SARA.
+            </p>
+            <div class="saraField">
+              <label for="saraGeminiKey">
+                Google Gemini API Key
+                <span id="saraGeminiBadge" class="keyBadge">Not set</span>
+              </label>
+              <div class="saraRow">
+                <input
+                  type="password"
+                  id="saraGeminiKey"
+                  placeholder="Paste your Gemini API key (AIza...)"
+                  autocomplete="off"
+                />
+                <button type="button" id="saraClearGemini">Clear</button>
+              </div>
+            </div>
+            <div class="saraField">
+              <label for="saraOpenAIKey">
+                OpenAI API Key
+                <span id="saraOpenAIBadge" class="keyBadge">Not set</span>
+              </label>
+              <div class="saraRow">
+                <input
+                  type="password"
+                  id="saraOpenAIKey"
+                  placeholder="Paste your OpenAI API key (sk-...)"
+                  autocomplete="off"
+                />
+                <button type="button" id="saraClearOpenAI">Clear</button>
+              </div>
+            </div>
+            <div class="saraField">
+              <label for="saraOpenRouterKey">
+                OpenRouter API Key
+                <span id="saraOpenRouterBadge" class="keyBadge">Not set</span>
+              </label>
+              <div class="saraRow">
+                <input
+                  type="password"
+                  id="saraOpenRouterKey"
+                  placeholder="Paste your OpenRouter API key (sk-or-...)"
+                  autocomplete="off"
+                />
+                <button type="button" id="saraClearOpenRouter">Clear</button>
+              </div>
+            </div>
+            <div class="saraField">
+              <label for="saraDeepSeekKey">
+                DeepSeek API Key
+                <span id="saraDeepSeekBadge" class="keyBadge">Not set</span>
+              </label>
+              <div class="saraRow">
+                <input
+                  type="password"
+                  id="saraDeepSeekKey"
+                  placeholder="Paste your DeepSeek API key (sk-...)"
+                  autocomplete="off"
+                />
+                <button type="button" id="saraClearDeepSeek">Clear</button>
+              </div>
+            </div>
+            <div class="saraField">
+              <label for="saraActiveApi">Active AI API (Only saved APIs run)</label>
+              <select id="saraActiveApi">
+                <option value="gemini">Google Gemini API</option>
+              </select>
+            </div>
+            <div class="saraField">
+              <label for="saraChatModel">Gemini Chat Model</label>
+              <select id="saraChatModel">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Ultra-Fast · Recommended)</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Instant · Lowest Latency)</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash (Lightweight)</option>
+              </select>
+            </div>
+            <div class="saraField">
+              <label for="saraElevenKey">
+                ElevenLabs API Key
+                <span id="saraElevenBadge" class="keyBadge">Not set</span>
+              </label>
+              <div class="saraRow">
+                <input
+                  type="password"
+                  id="saraElevenKey"
+                  placeholder="Paste your ElevenLabs API key (sk_...)"
+                  autocomplete="off"
+                />
+                <button type="button" id="saraVerifyEleven">Verify Key</button>
+                <button type="button" id="saraLoadVoices">Load Voices</button>
+                <button type="button" id="saraClearEleven">Clear</button>
+              </div>
+            </div>
+            <div class="saraField">
+              <label for="saraVoiceId">ElevenLabs Personal Voice ID</label>
+              <div class="saraRow">
+                <input
+                  type="text"
+                  id="saraVoiceId"
+                  placeholder="Paste your personal / cloned Voice ID"
+                  autocomplete="off"
+                />
+                <select id="saraVoicePicker" hidden aria-label="Pick ElevenLabs voice">
+                  <option value="">Choose a voice…</option>
+                </select>
+              </div>
+            </div>
+            <div class="saraField">
+              <label for="saraElevenModel">ElevenLabs Voice Model</label>
+              <select id="saraElevenModel">
+                <option value="eleven_flash_v2_5">eleven_flash_v2_5 (Ultra-Fast 75ms · Hindi, Hinglish &amp; English)</option>
+                <option value="eleven_turbo_v2_5">eleven_turbo_v2_5 (Balanced Fast)</option>
+                <option value="eleven_multilingual_v2">eleven_multilingual_v2 (High Expressiveness · Slower)</option>
+              </select>
+            </div>
+            <div class="saraField">
+              <label for="saraPersona">SARA Personality / Custom Instructions (optional)</label>
+              <input
+                type="text"
+                id="saraPersona"
+                placeholder="e.g. Call me Jaan / Boss, be extra sweet and caring in Hinglish"
+                maxlength="500"
+              />
+            </div>
+            <label class="saraCheck">
+              <input type="checkbox" id="saraElevenEnabled" checked />
+              Use ElevenLabs personal voice for SARA’s spoken replies
+            </label>
+            <div class="saraRow">
+              <button type="button" class="primary" id="saraSaveApis">
+                Save API Settings
+              </button>
+              <button type="button" id="saraTestVoice">
+                Test SARA’s Voice
+              </button>
+            </div>
+            <small id="saraApiNote" role="status"></small>
+          </article>
+          <article id="desktopCard">
+            <label
+              ><input type="checkbox" id="shareDesktop" /> Share desktop context
+              with AI</label
+            >
+            <p>
+              Include open window titles and up to 30 minutes of SARA actions with
+              supported AI requests.
+            </p>
+          </article>
+          <article id="taskControls">
+            <h3>Desktop control</h3>
+            <label
+              ><input type="checkbox" id="routine" /> Hands-free: never ask for
+              approval</label
+            >
+            <p id="routineInfo">
+              SARA does everything you ask without approval popups and never pauses randomly. Press Esc to stop.
+            </p>
+            <div class="fileRow">
+              <button id="chooseFile">Choose file</button>
+              <button id="showFile" hidden>Show in folder</button>
+              <button id="forgetFile" hidden>Clear</button>
+            </div>
+            <small id="taskFile" role="status"></small>
+          </article>
+          <p>Choose how SARA understands your screen.</p>
+          <article>
+            <small>Current connection</small>
+            <h3 id="provider">Local commands</h3>
+            <p id="detail"></p>
+            <button data-op="ai">Choose model</button>
+            <button id="review" data-op="ask">Approvals</button>
+          </article>
+          <article>
+            <h3>Provider API key (Desktop Control)</h3>
+            <p>
+              OpenAI, Google Gemini, OpenRouter and more. Paste your key in the
+              secure setup window and select a Live model for streaming.
+            </p>
+            <button class="primary" data-op="key">Add API key</button>
+          </article>
+          <article id="saraDoctorCard" class="saraCard">
+            <h3>SARA Doctor (System Readiness)</h3>
+            <p>
+              Check your saved API keys, mic transcription, execution mode, SARA Cursor, and Safety Gate in one click.
+            </p>
+            <div class="saraRow">
+              <button type="button" class="primary" id="saraRunDoctor">Run SARA Doctor</button>
+              <button type="button" id="saraRunBench">Run Real Benchmark</button>
+            </div>
+            <div id="saraDoctorOut" class="doctorList" hidden></div>
+          </article>
+        </section>
+
+        <section hidden id="tasks">
+          <div class="chatHeader">
+            <div>
+              <h1>SARA Cortex · Task Center</h1>
+              <p id="cortexMeta" class="chatSub">
+                Autonomous multi-task DAG scheduler with parallel workers &amp; desktop-control lock.
+              </p>
+            </div>
+            <div class="chatControls">
+              <select id="cortexProfileSel" aria-label="Execution Mode">
+                <option value="INTERACTIVE">Interactive</option>
+                <option value="BACKGROUND">Background</option>
+                <option value="OVERNIGHT">Overnight</option>
+              </select>
+              <button type="button" id="cortexPauseBtn">Pause All</button>
+              <button type="button" id="cortexResumeBtn">Resume</button>
+              <button type="button" id="cortexRetryBtn">Retry Failed</button>
+              <button type="button" id="cortexCancelAllBtn">Cancel All</button>
+              <button type="button" id="cortexClearBtn">Clear Done</button>
+            </div>
+          </div>
+          <article class="saraCard">
+            <h3>Submit Multi-Step Autonomous Goal</h3>
+            <p>Combine independent &amp; dependent tasks — SARA splits them, runs independent tasks in parallel, and verifies results.</p>
+            <form id="cortexForm" class="saraRow">
+              <input
+                type="text"
+                id="cortexGoalInput"
+                placeholder="e.g. Research React hooks, write a clean example, and prepare a summary"
+                maxlength="1000"
+                autocomplete="off"
+              />
+              <button type="submit" class="primary" id="cortexLaunchBtn">Launch Goal</button>
+            </form>
+          </article>
+          <div id="cortexList" class="cortexList">
+            <div class="cortexEmpty">No autonomous tasks yet. Enter a multi-step goal above to launch SARA Cortex.</div>
+          </div>
+        </section>
+
+        <section hidden id="studio">
+          <div class="chatHeader">
+            <div>
+              <h1>SARA Creator Studio</h1>
+              <p class="chatSub">
+                Real FFmpeg / FFprobe processing tuned for i3 + 8 GB RAM (low-CPU threads) &amp; Sonu-Off Script vlogs.
+              </p>
+            </div>
+            <div class="chatControls">
+              <button type="button" id="studioRefreshTools">Check Tools</button>
+              <button type="button" id="studioCancelBtn" hidden>Cancel Render</button>
+            </div>
+          </div>
+          <article class="saraCard">
+            <h3>Installed Video Tools</h3>
+            <div id="studioToolsStatus" class="studioToolsRow">Checking FFmpeg, FFprobe, CapCut, VSDC, Canva…</div>
+            <small id="studioInstallHint"></small>
+          </article>
+          <article class="saraCard">
+            <h3>Media Workspace</h3>
+            <div class="saraRow">
+              <button type="button" class="primary" id="studioPickFile">Choose Video / Audio</button>
+              <span id="studioFileLabel" class="studioFileLabel">No file selected</span>
+            </div>
+            <div class="saraRow studioActions">
+              <button type="button" id="studioAnalyzeBtn">Analyze</button>
+              <button type="button" id="studioExtractAudioBtn">Extract Audio (MP3)</button>
+              <button type="button" id="studioSilenceBtn">Detect Silence</button>
+              <button type="button" id="studioExportYtBtn">Export YouTube 1080p</button>
+              <button type="button" id="studioExportShortsBtn">Export Shorts 9:16</button>
+              <button type="button" id="studioExportProxyBtn">Export 720p Proxy</button>
+            </div>
+            <div class="saraRow studioTrimRow">
+              <input type="number" id="studioTrimStart" min="0" step="1" placeholder="Start (sec)" />
+              <input type="number" id="studioTrimEnd" min="1" step="1" placeholder="End (sec)" />
+              <button type="button" id="studioTrimBtn">Lossless Trim</button>
+            </div>
+            <div id="studioProgressWrap" class="studioProgressWrap" hidden>
+              <div class="studioProgressLabel" id="studioProgressLabel">Processing…</div>
+              <progress id="studioProgressBar" max="100" value="0"></progress>
+            </div>
+            <pre id="studioOutput" class="studioOutput" hidden></pre>
+          </article>
+        </section>
+
+        <section hidden id="memory">
+          <h1>Memory &amp; Sonu-Off Script</h1>
+          <article class="saraCard">
+            <h3>Owner Profile (Sonu Kumar Sharma)</h3>
+            <p>Editable local context SARA uses for BCA/coding help and vlog workflows.</p>
+            <div class="saraField">
+              <label for="memOwnerName">Owner Name</label>
+              <input type="text" id="memOwnerName" placeholder="Sonu Kumar Sharma" />
+            </div>
+            <div class="saraField">
+              <label for="memCollege">College / Semester</label>
+              <input type="text" id="memCollege" placeholder="RIET Jaipur (BCA 2nd Year / 3rd Semester)" />
+            </div>
+            <div class="saraField">
+              <label for="memChannel">YouTube Channel</label>
+              <input type="text" id="memChannel" placeholder="Sonu-Off Script (College &amp; Lifestyle Vlogs)" />
+            </div>
+            <div class="saraField">
+              <label for="memTools">Primary Tools &amp; Stack</label>
+              <input type="text" id="memTools" placeholder="VS Code, MySQL Workbench, CapCut, VSDC, Canva, Ubuntu Linux" />
+            </div>
+            <div class="saraRow">
+              <button type="button" class="primary" id="memSaveProfile">Save Profile</button>
+            </div>
+          </article>
+
+          <article class="saraCard">
+            <h3>Sonu-Off Script · Vlog Pipeline</h3>
+            <p>Track videos through IDEA → SCRIPT → SHOOT → EDIT → THUMBNAIL → UPLOAD.</p>
+            <div class="saraRow">
+              <input type="text" id="vlogInput" placeholder="New vlog idea (e.g. RIET College Day in My Life)…" />
+              <button type="button" class="primary" id="vlogAddBtn">Add Vlog</button>
+            </div>
+            <div id="vlogList" class="memList"></div>
+          </article>
+
+          <article class="saraCard">
+            <h3>SARA Memory Notes (BCA · Coding · Reminders)</h3>
+            <p>Lightweight local memory — inspect, add, or clear anytime.</p>
+            <div class="saraRow">
+              <select id="memCat" aria-label="Memory category">
+                <option value="BCA / Study">BCA / Study</option>
+                <option value="Coding / Linux">Coding / Linux</option>
+                <option value="Personal">Personal</option>
+                <option value="Reminder">Reminder</option>
+              </select>
+              <input type="text" id="memNoteInput" placeholder="Remember something (e.g. DBMS viva on Friday)…" />
+              <button type="button" class="primary" id="memAddNote">Save</button>
+              <button type="button" id="memClearNotes">Clear All</button>
+            </div>
+            <div id="memNotesList" class="memList"></div>
+          </article>
+        </section>
+
+        <section hidden id="history">
+          <h1>Activity</h1>
+          <article id="analyticsCard" hidden>
+            <label
+              ><input
+                type="checkbox"
+                id="analytics"
+                aria-describedby="analyticsInfo"
+              />
+              Share usage analytics</label
+            >
+            <p id="analyticsInfo">
+              Optional and off by default. No commands, recordings, screenshots or
+              API keys are ever shared.
+            </p>
+          </article>
+          <p>Recent events on this device. Cleared on exit.</p>
+          <button data-op="demo" id="demo" hidden>Test Freefall offline</button>
+          <button id="clear">Clear</button>
+          <div id="feed" role="log"></div>
+        </section>
+      </main>
+
+      <!-- Floating Bottom Glass Dock (matching user mockup) -->
+      <footer class="dockWrap">
+        <nav class="dock" aria-label="Main navigation">
+          <button data-tab="home" class="selected">
+            <i data-icon="home"></i><span>Home</span>
+          </button>
+          <button data-tab="chat">
+            <i data-icon="chat"></i><span>Talk to SARA</span>
+          </button>
+          <button data-tab="voice">
+            <i data-icon="mic"></i><span>Voice</span>
+          </button>
+          <button data-tab="models">
+            <i data-icon="link"></i><span>Connections</span>
+          </button>
+          <button data-tab="memory">
+            <i data-icon="chat"></i><span>Memory</span>
+          </button>
+          <button data-tab="history">
+            <i data-icon="clock"></i><span>Activity</span>
+          </button>
+          <button data-op="bar" title="Toggle Floating Bar">
+            <i data-icon="float"></i><span>Bar</span>
+          </button>
+          <button data-op="main" title="Settings">
+            <i data-icon="settings"></i><span>Settings</span>
+          </button>
+          <span class="dockDiv" aria-hidden="true"></span>
+          <div class="theme" role="group" aria-label="Theme">
+            <button data-theme="light">Light</button>
+            <button data-theme="dark">Dark</button>
+            <button data-theme="system">Auto</button>
+          </div>
+        </nav>
+      </footer>
+    </div>
+
+    <dialog>
+      <h2>Enable Hey SARA?</h2>
+      <p id="consent"></p>
+      <p>Stop switches listening off. Closing SARA ends the session.</p>
+      <button id="cancel">Cancel</button>
+      <button class="primary" id="allow">Enable microphone</button>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+    <script src="sara-view.js"></script>
+  </body>
+</html>

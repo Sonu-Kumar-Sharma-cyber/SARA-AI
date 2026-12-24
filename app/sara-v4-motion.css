@@ -1,0 +1,211 @@
+/* ==========================================================================
+   SARA v4.0 — Obsidian Glass UI/UX & Motion Design System
+   Inspired by Apple, Linear, Raycast & Vercel
+   Optimized for 60fps on Windows 10 (Intel HD Graphics 5500 / 8GB RAM)
+   ========================================================================== */
+
+:root {
+  --sara-bg-deep: #0a0c16;
+  --sara-bg-mid: #0f1324;
+  --sara-glass: rgba(15, 19, 36, 0.84);
+  --sara-glass-strong: rgba(18, 23, 44, 0.92);
+  --sara-glass-pill: rgba(24, 30, 56, 0.72);
+  --sara-border-lavender: rgba(155, 123, 255, 0.48);
+  --sara-border-cyan: rgba(69, 230, 255, 0.45);
+  --sara-lavender: #9b7bff;
+  --sara-cyan: #45e6ff;
+  --sara-emerald: #3ef09c;
+  --sara-pink: #ff62b0;
+  --sara-amber: #ffae42;
+  --sara-ink: #f8fafc;
+  --sara-muted: #9eb0cc;
+
+  /* v4.0 Storyboard Easing Curves */
+  --ease-trigger: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-process: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Core Keyframes ---------- */
+@keyframes saraGradientSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes saraStatusPulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50%      { transform: scale(1.22); opacity: 1; }
+}
+
+@keyframes saraAmbientBreath {
+  0%, 100% { opacity: 0.78; }
+  50%      { opacity: 1; }
+}
+
+@keyframes saraPanelEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes saraSpringSettle {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes saraWaveBar {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.65; }
+  50%      { transform: scaleY(1); opacity: 1; }
+}
+
+/* ---------- Obsidian Glass Surface & 1px Gradient Rim ---------- */
+.surface,
+#bar,
+#island,
+#card,
+#win,
+.card,
+.panel {
+  background:
+    radial-gradient(120% 90% at 14% 0%, rgba(155, 123, 255, 0.16), transparent 55%),
+    radial-gradient(110% 90% at 90% 100%, rgba(69, 230, 255, 0.14), transparent 55%),
+    linear-gradient(155deg, rgba(15, 19, 36, 0.94), rgba(10, 12, 22, 0.97));
+  border: 1px solid var(--sara-border-lavender);
+  box-shadow:
+    0 18px 48px rgba(3, 5, 14, 0.72),
+    0 0 26px rgba(124, 92, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: saraPanelEnter 360ms var(--ease-trigger) both;
+}
+
+/* ---------- Avatar + Pulsing Green Status Ring ---------- */
+.avatarRing,
+.sara-avatar-ring {
+  position: relative;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sara-lavender), var(--sara-cyan));
+  box-shadow: 0 0 14px rgba(155, 123, 255, 0.55), 0 0 22px rgba(69, 230, 255, 0.25);
+  transition: transform 220ms var(--ease-spring), box-shadow 220ms var(--ease-process);
+}
+.avatarRing:hover,
+.sara-avatar-ring:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 18px rgba(155, 123, 255, 0.78), 0 0 28px rgba(69, 230, 255, 0.42);
+}
+.avatarRing::after,
+.sara-avatar-ring::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sara-emerald);
+  border: 1.5px solid var(--sara-bg-deep);
+  animation: saraStatusPulse 2.4s ease-in-out infinite;
+}
+
+/* ---------- Interactive Glass Pill Rows & Buttons ---------- */
+button,
+.pill,
+.row,
+.setting-row,
+.nav-item {
+  transition:
+    transform 180ms var(--ease-trigger),
+    background-color 180ms var(--ease-process),
+    border-color 180ms var(--ease-process),
+    box-shadow 200ms var(--ease-process);
+}
+
+button:hover:not(:disabled),
+.setting-row:hover {
+  border-color: rgba(138, 180, 255, 0.55);
+  box-shadow: 0 0 16px rgba(124, 92, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button.primary,
+button.pri,
+.seg button[aria-pressed="true"],
+.seg button.active {
+  background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 52%, #22d3ee 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(138, 243, 255, 0.72) !important;
+  box-shadow: 0 0 18px rgba(124, 92, 255, 0.45), 0 0 10px rgba(69, 230, 255, 0.35);
+}
+
+/* ---------- Crisp Keyboard Shortcut Badges (Ctrl Space / Esc) ---------- */
+kbd,
+.kbd,
+.shortcut-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font: 600 11.5px/1 "Segoe UI", "Inter", system-ui, sans-serif;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(155, 123, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* ---------- Rotating Cyan-to-Purple Gradient Spinner ---------- */
+.sara-spinner,
+#pulseSpinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex: none;
+  background: conic-gradient(from 0deg, transparent 0deg, var(--sara-cyan) 140deg, var(--sara-lavender) 300deg, transparent 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: saraGradientSpin 1.15s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(69, 230, 255, 0.55));
+}
+
+/* ---------- API Key Focus Glow & Success Spring ---------- */
+input[type="text"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+  border-color: var(--sara-lavender) !important;
+  box-shadow:
+    0 0 0 2px rgba(155, 123, 255, 0.28),
+    0 0 20px rgba(69, 230, 255, 0.22) !important;
+  outline: none;
+}
+
+.sara-verified,
+.done,
+[data-state="done"],
+[data-state="completed"] {
+  border-color: rgba(62, 240, 156, 0.58) !important;
+  box-shadow: 0 0 24px rgba(62, 240, 156, 0.24) !important;
+  animation: saraSpringSettle 320ms var(--ease-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

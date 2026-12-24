@@ -1,0 +1,8 @@
+{
+  "about": "Models that passed the SARA benchmark (item 395). sara models marks them 'tested with SARA'. Add an id only after it passes the benchmark.",
+  "updated": "2026-12-15",
+  "models": {
+    "openrouter": [],
+    "vercel": []
+  }
+}
