@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/icon.svg" width="96" alt="SARA logo" />
+<img src="https://github.com/user-attachments/assets/a1be8198-90e0-424e-ad12-b82d1008a3c7" width="128" alt="SARA logo" />
 
 # SARA
 
