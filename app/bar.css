@@ -1,0 +1,309 @@
+/* The bar and the sheet that opens below it. See design/COMPONENTS.md. */
+#bar {
+  border-radius: var(--radius-sheet);
+  margin: 0 auto;
+  overflow: hidden;
+  transition: width var(--motion-move) var(--ease-out);
+  width: 240px;
+}
+#command {
+  align-items: center;
+  display: flex;
+  gap: 9px;
+  height: 42px;
+  padding: 0 6px 0 7px;
+}
+#command img {
+  -webkit-app-region: drag;
+  border-radius: var(--radius-small);
+  flex: none;
+  height: 28px;
+  width: 28px;
+}
+#prompt {
+  background: none;
+  border: 0;
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+#prompt::placeholder {
+  color: var(--color-text-3);
+  opacity: 1;
+}
+#words {
+  flex: 1;
+  letter-spacing: -0.01em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#wave {
+  flex: none;
+  height: 26px;
+  width: 104px;
+}
+.listening:not(.heard) #wave {
+  flex: 1;
+}
+.heard #wave {
+  width: 56px;
+}
+.muted #words {
+  color: var(--color-stop);
+}
+#rec {
+  background: var(--color-stop);
+  border-radius: 50%;
+  flex: none;
+  height: 9px;
+  margin: 0 2px;
+  width: 9px;
+}
+/* Always in the Tab order, but it takes no room until it’s needed. */
+#gear {
+  margin-left: -9px;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    margin var(--motion-quick) var(--ease-out),
+    opacity var(--motion-quick),
+    width var(--motion-quick) var(--ease-out);
+  width: 0;
+}
+.wide #gear,
+#gear:focus-visible {
+  margin-left: 0;
+  opacity: 1;
+  width: 30px;
+}
+#carry {
+  white-space: nowrap;
+}
+
+#sheet,
+#settings {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 16px;
+}
+#settings {
+  padding-bottom: 8px;
+}
+.paged #command {
+  display: none;
+}
+.head {
+  align-items: center;
+  background: inherit;
+  display: flex;
+  font-size: var(--size-heading);
+  font-weight: 630;
+  gap: 8px;
+  height: 46px;
+  letter-spacing: -0.012em;
+  margin-left: -8px;
+}
+.head .rnd {
+  background: none;
+}
+.head .rnd:hover {
+  background: var(--color-fill);
+}
+.reply {
+  line-height: 1.45;
+  max-height: 262px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.reply > * + * {
+  margin-top: 10px;
+}
+.reply ol,
+.reply ul {
+  padding-left: 22px;
+}
+.reply li + li {
+  margin-top: 4px;
+}
+.reply a {
+  color: var(--color-ice);
+  cursor: pointer;
+}
+.cmds > div {
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  font-weight: 560;
+  gap: 12px;
+  padding: 8px 0;
+}
+.cmds > div:first-child {
+  border: 0;
+}
+.cmds span {
+  color: var(--color-text-2);
+  font-size: var(--size-caption);
+  font-weight: 400;
+  margin-left: auto;
+  text-align: right;
+}
+.problem {
+  color: var(--color-warn);
+  font-size: var(--size-caption);
+  padding: 6px 0 8px;
+}
+/* Focus moves to the title when a page opens. It isn't a control. */
+.head [role="heading"]:focus {
+  outline: none;
+}
+
+
+/* === SARA v14.1 DYNAMIC ISLAND BAR (CLEAN SHAPE + LIGHT PINK THEME) === */
+html,
+body {
+  background: transparent !important;
+  background-image: none !important;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+body::before,
+body::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+#bar.surface {
+  border-radius: 22px !important;
+  background: rgba(15, 23, 42, 0.84) !important;
+  backdrop-filter: blur(22px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 16px rgba(139, 92, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+#command {
+  height: 44px;
+  padding: 0 7px 0 8px;
+}
+#sheet {
+  padding: 4px 16px 14px;
+}
+.avatarRing {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, #22d3ee, #a855f7);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+  cursor: pointer;
+}
+.avatarRing img {
+  border-radius: 50% !important;
+  display: block;
+}
+.onlineDot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 1.5px solid #0b1120;
+  box-shadow: 0 0 8px #10b981;
+}
+#bar .rnd {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  backdrop-filter: blur(12px) !important;
+  color: #f8fafc !important;
+}
+#bar .rnd.mic {
+  background: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.5), 0 0 10px rgba(139, 92, 246, 0.45) !important;
+}
+
+/* Light Theme: Soft Light Pink Glassmorphism Dynamic Island */
+@media (prefers-color-scheme: light) {
+  html,
+  body {
+    background: transparent !important;
+    background-image: none !important;
+  }
+  #bar.surface {
+    background: linear-gradient(135deg, rgba(255, 228, 241, 0.98) 0%, rgba(252, 216, 235, 0.98) 100%) !important;
+    border: 1.5px solid rgba(244, 114, 182, 0.65) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-clip: padding-box !important;
+    overflow: hidden !important;
+    color: #4a1530 !important;
+  }
+  #sheet p,
+  #sheet small,
+  #sheet .problem,
+  #sheet .note,
+  #sheet .detail {
+    color: #6b1d45 !important;
+  }
+  #sheet .btn:not(.pri) {
+    background: rgba(255, 255, 255, 0.82) !important;
+    color: #4a1530 !important;
+    border: 1px solid rgba(244, 114, 182, 0.45) !important;
+  }
+  #prompt,
+  #words,
+  #sheet,
+  #settings,
+  .reply,
+  .head {
+    color: #4a1530 !important;
+  }
+  #prompt::placeholder {
+    color: #9d4b72 !important;
+  }
+  .avatarRing {
+    background: linear-gradient(135deg, #f9a8d4, #ec4899) !important;
+    box-shadow: 0 0 10px rgba(236, 72, 153, 0.35) !important;
+  }
+  .onlineDot {
+    border-color: #ffe4f1 !important;
+  }
+  #bar .rnd {
+    background: rgba(255, 255, 255, 0.68) !important;
+    border: 1px solid rgba(244, 114, 182, 0.45) !important;
+    color: #831843 !important;
+  }
+  #bar .rnd:hover {
+    background: rgba(255, 255, 255, 0.90) !important;
+  }
+  #bar .rnd.mic {
+    background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 14px rgba(236, 72, 153, 0.45) !important;
+  }
+  #bar .rnd.stop {
+    background: rgba(255, 255, 255, 0.82) !important;
+    border: 1px solid rgba(244, 114, 182, 0.55) !important;
+    color: #9d174d !important;
+    box-shadow: 0 2px 10px rgba(236, 72, 153, 0.18) !important;
+  }
+  .reply a {
+    color: #be185d !important;
+  }
+  .cmds > div {
+    border-top-color: rgba(244, 114, 182, 0.25) !important;
+  }
+  .cmds span {
+    color: #831843 !important;
+  }
+}

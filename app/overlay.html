@@ -1,0 +1,489 @@
+<!doctype html>
+<html>
+  <head>
+    <title>SARA Spatial Overlay</title>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+    />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="label.css" />
+    <style>
+      :root {
+        --sara-ground: #0d0f11;
+        --sara-ice: #f1f6f9;
+        --sara-mist: #a9b0b5;
+        --sara-signal: #39ff14;
+        --sara-amber: #f5b85c;
+        --sara-verified: #34d399;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ---------- Target Marks (Ring, Box, Underline, Arrow, Spotlight, Pulse) ---------- */
+      .mark {
+        position: fixed;
+        pointer-events: none;
+        box-sizing: border-box;
+      }
+
+      .mark.pulse {
+        border: 2px solid var(--sara-signal);
+        background: rgba(57, 255, 20, 0.14);
+        box-shadow:
+          0 0 18px rgba(57, 255, 20, 0.72),
+          0 0 0 1px rgba(241, 246, 249, 0.65);
+        border-radius: 50%;
+      }
+
+      .mark.box,
+      .mark.cursorGuideRing {
+        border: 2px solid var(--sara-signal);
+        border-radius: 10px;
+        box-shadow:
+          0 0 0 1.5px rgba(13, 15, 17, 0.75),
+          0 0 22px rgba(57, 255, 20, 0.36);
+        animation: saraMarkArrive 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .mark.ring {
+        border: 2.2px solid var(--sara-signal);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 2px rgba(13, 15, 17, 0.65),
+          0 0 22px rgba(57, 255, 20, 0.45);
+        animation: saraMarkArrive 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .mark.underline {
+        height: 2.5px !important;
+        border-radius: 999px;
+        background: var(--sara-signal);
+        box-shadow:
+          0 1px 6px rgba(13, 15, 17, 0.85),
+          0 0 12px rgba(57, 255, 20, 0.65);
+        transform-origin: left center;
+        animation: saraUnderlineDraw 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .mark.spotlight {
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        animation: saraFadeIn 220ms ease-out forwards;
+      }
+
+      @keyframes saraMarkArrive {
+        0% {
+          opacity: 0;
+          transform: scale(1.08);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes saraUnderlineDraw {
+        0% {
+          opacity: 0;
+          transform: scaleX(0);
+        }
+        100% {
+          opacity: 1;
+          transform: scaleX(1);
+        }
+      }
+
+      @keyframes saraFadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* ---------- SARA Precision Split-Blade Cursor (Tip at exact 0,0) ---------- */
+      #saraCursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(-120px, -120px, 0);
+        transition: opacity 180ms ease;
+        will-change: transform, opacity;
+      }
+
+      #saraCursor.visible {
+        opacity: 1;
+      }
+
+      .saraBlade {
+        display: block;
+        width: 34px;
+        height: 34px;
+        transform-origin: 4px 4px;
+        transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+        filter:
+          drop-shadow(0 0 7px rgba(57, 255, 20, 0.45))
+          drop-shadow(0 3px 8px rgba(0, 0, 0, 0.68));
+      }
+
+      #saraCursor.clicking .saraBlade {
+        transform: scale(0.82);
+      }
+
+      .cursorTrail {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--sara-ice) 0%, var(--sara-signal) 65%, transparent 100%);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.7);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 9990;
+      }
+
+      .cursorTrail.moving {
+        animation: saraTrailFade 320ms ease-out forwards;
+      }
+
+      @keyframes saraTrailFade {
+        from {
+          opacity: 0.78;
+          transform: scale(1);
+        }
+        to {
+          opacity: 0;
+          transform: scale(0.3);
+        }
+      }
+
+      /* Compact precision pill next to cursor during navigation */
+      .cursorBadge {
+        position: absolute;
+        left: 24px;
+        top: 22px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px 3px 8px;
+        border-radius: 999px;
+        background: rgba(13, 15, 17, 0.88);
+        border: 1px solid rgba(57, 255, 20, 0.42);
+        box-shadow:
+          0 6px 20px rgba(0, 0, 0, 0.52),
+          0 0 12px rgba(57, 255, 20, 0.16);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      .cursorDot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--sara-signal);
+        box-shadow: 0 0 8px var(--sara-signal);
+        flex: 0 0 auto;
+      }
+
+      #saraCursor.clicking .cursorDot {
+        background: var(--sara-amber);
+        box-shadow: 0 0 9px var(--sara-amber);
+      }
+
+      .cursorPill {
+        color: var(--sara-ice);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.25px;
+        white-space: nowrap;
+      }
+
+      /* ---------- Cursor-Attached Spatial Answer Card ---------- */
+      #saraAnswerCard {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9995;
+        max-width: 340px;
+        min-width: 200px;
+        padding: 12px 15px 13px 15px;
+        border-radius: 12px;
+        background: rgba(13, 15, 17, 0.88);
+        border: 1px solid rgba(241, 246, 249, 0.12);
+        border-top: 1.5px solid rgba(57, 255, 20, 0.72);
+        box-shadow:
+          0 16px 40px rgba(0, 0, 0, 0.62),
+          0 0 28px rgba(57, 255, 20, 0.1);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        color: var(--sara-ice);
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(-999px, -999px, 0) scale(0.96);
+        transition:
+          opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      #saraAnswerCard.visible {
+        opacity: 1;
+      }
+
+      .saraAnsHead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 5px;
+      }
+
+      .saraAnsTag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.1px;
+        color: var(--sara-signal);
+      }
+
+      .saraAnsTag .irisMini {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1.5px solid var(--sara-signal);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.65);
+      }
+
+      .saraAnsBadge {
+        font-size: 10px;
+        font-weight: 500;
+        color: var(--sara-verified);
+        display: none;
+      }
+
+      #saraAnswerCard.verified .saraAnsBadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .saraAnsTitle {
+        font-size: 14.5px;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--sara-ice);
+        margin: 0;
+      }
+
+      .saraAnsBody {
+        font-size: 12.5px;
+        font-weight: 400;
+        line-height: 1.48;
+        color: var(--sara-mist);
+        margin: 5px 0 0 0;
+      }
+
+      .saraAnsSource {
+        font-size: 10.5px;
+        color: rgba(169, 176, 181, 0.72);
+        margin: 8px 0 0 0;
+        padding-top: 6px;
+        border-top: 1px solid rgba(241, 246, 249, 0.08);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .mark,
+        .cursorTrail,
+        #saraCursor,
+        #saraAnswerCard {
+          animation: none !important;
+          transition: opacity 120ms linear !important;
+        }
+      }
+
+      /* ---------- One-Tap Spatial Approval Pill (Guardian Ledger) ---------- */
+      #saraApprovalPill {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9997;
+        max-width: 340px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(13, 15, 17, 0.94);
+        border: 1px solid rgba(245, 184, 92, 0.55);
+        border-top: 2px solid var(--sara-amber);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72), 0 0 24px rgba(245, 184, 92, 0.16);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        color: var(--sara-ice);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate3d(-999px, -999px, 0) scale(0.96);
+        transition: opacity 200ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      #saraApprovalPill.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .saraAprTag { font-size: 10px; font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; color: var(--sara-amber); }
+      .saraAprSummary { margin: 5px 0 3px 0; font-size: 13.5px; font-weight: 500; color: var(--sara-ice); }
+      .saraAprReason { margin: 0 0 10px 0; font-size: 11.5px; color: var(--sara-mist); }
+      .saraAprBtns { display: flex; gap: 8px; }
+      .saraAprBtns button {
+        flex: 1;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid rgba(241, 246, 249, 0.14);
+      }
+      #saraAprAllow { background: rgba(52, 211, 153, 0.2); border-color: rgba(52, 211, 153, 0.55); color: #34d399; }
+      #saraAprDeny { background: rgba(245, 184, 92, 0.14); border-color: rgba(245, 184, 92, 0.45); color: #f5b85c; }
+
+      /* ---------- SARA v10.1 Multi-Cursor Swarm Layer ---------- */
+      #saraMultiCursorLayer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9993;
+      }
+      .saraSwarmCursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform, opacity;
+      }
+      .saraSwarmCursor.visible { opacity: 1; }
+      .saraSwarmCursor.clicking .saraSwarmBlade { transform: scale(0.8); }
+      .saraSwarmBlade {
+        width: 24px;
+        height: 24px;
+        transition: transform 120ms ease;
+      }
+      .saraSwarmBadge {
+        position: absolute;
+        left: 20px;
+        top: 18px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(13, 15, 17, 0.92);
+        border: 1px solid var(--swarm-color, #80DBED);
+        color: #F1F6F9;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52);
+      }
+      .saraSwarmRipple {
+        position: fixed;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 2px solid var(--swarm-color, #80DBED);
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.35);
+        opacity: 0.95;
+        animation: saraSwarmRippleOut 360ms ease-out forwards;
+      }
+      @keyframes saraSwarmRippleOut {
+        to { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
+      }
+    
+      /* SARA v12.2 ALWAYS-GLOWING CURSOR HALO */
+      .sara-cursor, #cursor, .cursor, .mc-cursor {
+        filter: drop-shadow(0 0 10px #39ff14) drop-shadow(0 0 24px #00ff88) drop-shadow(0 0 38px rgba(57, 255, 20, 0.7)) !important;
+      }
+      .sara-cursor svg, #cursor svg {
+        filter: drop-shadow(0 0 8px rgba(57, 255, 20, 1)) drop-shadow(0 0 20px rgba(0, 255, 136, 0.95)) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="saraMultiCursorLayer" aria-hidden="true"></div>
+    <div id="saraMarks"></div>
+    <i class="cursorTrail"></i><i class="cursorTrail"></i><i class="cursorTrail"></i><i class="cursorTrail"></i>
+
+    <!-- SARA Precision Split-Blade Pointer (Ice + Signal Cyan, tip at 4,4) -->
+    <div id="saraCursor" aria-hidden="true">
+      <svg
+        class="saraBlade"
+        viewBox="0 0 36 36"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <!-- Electric Green Lightning Outer Pointer -->
+        <path
+          d="M4 3 L12.2 29.5 L16.8 18.2 L28.5 13.5 Z"
+          fill="#062814"
+          stroke="#39FF14"
+          stroke-width="2.1"
+          stroke-linejoin="round"
+        />
+        <!-- Glowing Green Lightning Bolt Core -->
+        <path
+          d="M6.5 6 L13.8 15.2 L10.8 16.4 L16.6 25.5 L15.1 17.5 L22.5 13.5 L14.8 12.2 Z"
+          fill="#39FF14"
+          stroke="#E9FFF1"
+          stroke-width="0.9"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <div class="cursorBadge" id="saraCursorBadge">
+        <span class="cursorDot"></span>
+        <span class="cursorPill" id="saraCursorText">SARA</span>
+      </div>
+    </div>
+
+    <!-- Cursor-Attached Spatial Answer Callout -->
+    <aside id="saraAnswerCard" role="status" aria-live="polite">
+      <div class="saraAnsHead">
+        <span class="saraAnsTag"><i class="irisMini"></i><span id="saraAnsTagText">SARA</span></span>
+        <span class="saraAnsBadge" id="saraAnsBadge">✓ Verified</span>
+      </div>
+      <p class="saraAnsTitle" id="saraAnsTitle"></p>
+      <p class="saraAnsBody" id="saraAnsBody" hidden></p>
+      <p class="saraAnsSource" id="saraAnsSource" hidden></p>
+    </aside>
+
+    <!-- One-Tap Spatial Approval Pill (Guardian Ledger) -->
+    <aside id="saraApprovalPill" role="alertdialog" aria-label="SARA Guardian Approval">
+      <div class="saraAprTag" id="saraAprTag">GUARDIAN · APPROVAL REQUIRED</div>
+      <p class="saraAprSummary" id="saraAprSummary"></p>
+      <p class="saraAprReason" id="saraAprReason"></p>
+      <div class="saraAprBtns">
+        <button type="button" id="saraAprAllow">Allow once [Y]</button>
+        <button type="button" id="saraAprDeny">Deny [N]</button>
+      </div>
+    </aside>
+
+    <script src="label.js"></script>
+    <script src="overlay.js"></script>
+  </body>
+</html>

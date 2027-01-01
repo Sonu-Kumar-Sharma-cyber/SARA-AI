@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" />
+  <title>SARA — Settings &amp; Guardian Audit Hub</title>
+  <style>
+    :root {
+      --ground: #0d0f11;
+      --surface: rgba(18, 22, 26, 0.9);
+      --ice: #f1f6f9;
+      --mist: #a9b0b5;
+      --signal: #80dbed;
+      --amber: #f5b85c;
+      --verified: #34d399;
+      --line: rgba(241, 246, 249, 0.11);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--ground);
+      color: var(--ice);
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: 0.2px; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--verified);
+      background: rgba(52, 211, 153, 0.12);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 1.5px solid rgba(128, 219, 237, 0.5);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--signal); }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .row:last-child { border-bottom: none; }
+    .muted { color: var(--mist); font-size: 12px; }
+    .pillGroup { display: flex; gap: 6px; margin-top: 8px; }
+    .pillBtn {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(241, 246, 249, 0.04);
+      color: var(--ice);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pillBtn.active { border-color: var(--signal); background: rgba(128, 219, 237, 0.16); color: var(--signal); }
+    .meter { height: 7px; border-radius: 999px; background: rgba(241, 246, 249, 0.08); overflow: hidden; margin: 10px 0 6px; }
+    .meter > i { display: block; height: 100%; background: var(--signal); width: 0%; transition: width 260ms ease; }
+    .ledger { max-height: 220px; overflow-y: auto; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+    .ledgerRow { padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--mist); }
+    .ledgerRow strong { color: var(--ice); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SARA Settings &amp; Guardian Diagnostics Hub</h1>
+    <span class="badge" id="ledgerIntegrity">Ledger Chain: Verified</span>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>Autonomy Mode</h2>
+      <p class="muted">Owner-only control. External emails and webpages can never escalate permissions.</p>
+      <div class="pillGroup" id="autonomyGroup">
+        <button class="pillBtn" data-mode="observer">Observer</button>
+        <button class="pillBtn active" data-mode="balanced">Balanced</button>
+        <button class="pillBtn" data-mode="autonomous">Autonomous</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>INR 0 Daily Quota Guard</h2>
+      <div class="row"><span>Cloud Requests Today</span><strong id="quotaVal">0 / 200</strong></div>
+      <div class="meter"><i id="quotaBar"></i></div>
+      <p class="muted">Auto-switches to local Whisper/Ollama fallback if daily cap is reached.</p>
+    </section>
+
+    <section class="card">
+      <h2>Voice &amp; Local Model Profile</h2>
+      <div class="row"><span>Primary Voice</span><strong id="voicePref">ElevenLabs / Gemini Live</strong></div>
+      <div class="row"><span>Echo-Safe Barge-In</span><strong style="color: var(--verified)">Enabled (350ms guard)</strong></div>
+      <div class="row"><span>Recommended Offline Bundle</span><strong id="bundleName">Eco CPU (148 MB)</strong></div>
+    </section>
+
+    <section class="card">
+      <h2>Guardian Hash-Chained Audit Ledger</h2>
+      <div class="ledger" id="ledgerList">
+        <div class="ledgerRow"><strong>#1</strong> [genesis] SARA Guardian Ledger initialized · SHA-256 intact</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const buttons = document.querySelectorAll("#autonomyGroup .pillBtn");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (window.saraSettings && typeof window.saraSettings.setAutonomy === "function") {
+          window.saraSettings.setAutonomy(btn.dataset.mode);
+        }
+      });
+    });
+
+    window.renderSaraHub = function renderSaraHub(state = {}) {
+      if (state.quotaUsed != null && state.quotaLimit) {
+        document.getElementById("quotaVal").textContent = `${state.quotaUsed} / ${state.quotaLimit}`;
+        const pct = Math.min(100, Math.round((state.quotaUsed / state.quotaLimit) * 100));
+        document.getElementById("quotaBar").style.width = `${pct}%`;
+      }
+      if (state.bundleLabel) document.getElementById("bundleName").textContent = state.bundleLabel;
+      if (state.intact === false) {
+        const b = document.getElementById("ledgerIntegrity");
+        b.textContent = "Ledger Tamper Detected";
+        b.style.color = "#f5b85c";
+        b.style.borderColor = "#f5b85c";
+      }
+      if (Array.isArray(state.entries) && state.entries.length) {
+        document.getElementById("ledgerList").innerHTML = state.entries
+          .map((e) => `<div class="ledgerRow"><strong>#${e.seq}</strong> [${e.phase}] ${e.capability} — ${e.objective}</div>`)
+          .join("");
+      }
+    };
+  </script>
+</body>
+</html>

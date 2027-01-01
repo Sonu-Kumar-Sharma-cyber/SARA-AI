@@ -1,0 +1,4 @@
+# SARA Known Issues & Verification Boundaries
+1. **Windows 10/11 Visual & Native Runtime Verification:** Automated unit, integration, syntax, and benchmark suites were executed and verified in the Linux sandbox. Windows-specific Electron glass transparency, `koffi` Win32 `SetProcessWorkingSetSizeEx` RAM pinning, live microphone audio capture, and MS Paint cursor drawing require verification directly on the owner's Windows 10 PC.
+2. **ITACHI C#/.NET 10 Build Not Executed:** The Linux sandbox does not have the .NET 10 SDK installed (`dotnet: not installed`). ITACHI's source code was audited directly from the cloned repository (`63225c27`) and its core Guardian and Planner algorithms were ported to Python inside SARA.
+3. **Opensky Baseline Linux Sandbox Tests:** 125/140 tests passed in the headless Linux sandbox; the 15 failures are expected macOS/Windows native binary and display-dependent tests.

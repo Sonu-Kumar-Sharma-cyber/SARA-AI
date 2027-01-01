@@ -1,0 +1,72 @@
+:root {
+  --color-surface-top: rgba(20, 24, 52, 0.94);
+  --color-surface-bottom: rgba(12, 18, 40, 0.96);
+  --color-surface-solid: #101733;
+  --color-accent: #38f2ff;
+  --color-sky: #38f2ff;
+  --color-ice: #c084fc;
+  --color-well: #0b1126;
+  --color-text: #f8fafc;
+  --color-text-2: #e2e8f0;
+  --color-text-3: #a5b4fc;
+  --color-line: rgba(125, 211, 252, 0.38);
+  --surface: var(--color-surface-solid);
+}
+
+/* Compact glowing purple-to-cyan floating bar pill (exact 240x42 size, never clipped) */
+#bar {
+  background: linear-gradient(
+    90deg,
+    rgba(28, 22, 62, 0.94) 0%,
+    rgba(16, 28, 60, 0.94) 55%,
+    rgba(14, 38, 68, 0.94) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(139, 196, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+#command {
+  height: 42px;
+  padding: 0 6px;
+  gap: 8px;
+}
+.avatarRing {
+  -webkit-app-region: drag;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  padding: 1.5px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c084fc 0%, #38f2ff 100%);
+  box-shadow: 0 0 8px rgba(192, 132, 252, 0.55);
+}
+.avatarRing img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: none;
+}
+#go.mic {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(34, 211, 238, 0.45));
+  border: 1px solid rgba(103, 232, 249, 0.55);
+  color: #ffffff;
+}
+#stop.stop {
+  background: radial-gradient(circle, rgba(30, 41, 82, 0.95), rgba(15, 23, 52, 0.98));
+  border: 1.8px solid #38f2ff;
+  box-shadow:
+    0 0 8px rgba(56, 242, 255, 0.65),
+    inset 0 0 6px rgba(192, 132, 252, 0.5);
+  color: #ffffff;
+}
+#win {
+  background: var(--surface);
+}
+#sky,
+#scrim {
+  opacity: 0;
+}

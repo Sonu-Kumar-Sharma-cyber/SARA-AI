@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "SARA Browser Companion",
+  "version": "8.0.0",
+  "description": "Read-only DOM reader, safe element highlighter, and YouTube lecture timestamp extractor for SARA. Never accesses passwords or cookies.",
+  "permissions": ["activeTab"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

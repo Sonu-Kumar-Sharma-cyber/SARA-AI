@@ -1,0 +1,26 @@
+# SARA Python Autonomous Agent Dependencies
+# Core HTTP, validation, and environment
+httpx>=0.27.0
+pydantic>=2.6.0
+python-dotenv>=1.0.0
+
+# Vision, Image Processing & Screen Capture
+pillow>=10.3.0
+opencv-python-headless>=4.9.0
+numpy>=1.26.0
+mss>=9.0.1; sys_platform == "win32" or sys_platform == "linux" or sys_platform == "darwin"
+
+# Windows Automation & Secure Secret Storage (Windows only)
+pywin32>=306; sys_platform == "win32"
+uiautomation>=2.0.18; sys_platform == "win32"
+keyring>=25.0.0
+
+# Optional Voice / Local STT (install as needed)
+# sounddevice>=0.4.6
+# faster-whisper>=1.0.0
+# openai-whisper>=20231117
+# onnx-asr>=0.10.0
+
+# Optional Background Removal / Packaging
+# rembg>=2.0.56
+# pyinstaller>=6.6.0
