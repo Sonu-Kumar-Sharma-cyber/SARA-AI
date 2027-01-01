@@ -1,9 +1,9 @@
 {
   "name": "sara",
   "productName": "SARA",
-  "version": "17.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "SARA \u2014 Personal AI voice & desktop assistant with Google Gemini and ElevenLabs personal voice support (Hindi, English, Hinglish)",
+  "description": "SARA — Personal AI voice & desktop assistant with Google Gemini and ElevenLabs personal voice support (Hindi, English, Hinglish)",
   "author": "SARA",
   "main": "app/main.js",
   "scripts": {
